@@ -160,7 +160,7 @@ export async function listUsers(admin: CurrentUser, filter: UserFilter) {
     db.user.findMany({
       where, orderBy: [{ isSystemAdmin: "desc" }, { createdAt: "desc" }], skip: (page - 1) * USERS_PAGE, take: USERS_PAGE,
       select: {
-        id: true, email: true, firstName: true, lastName: true, studentNo: true, isSystemAdmin: true, isActive: true, emailVerifiedAt: true,
+        id: true, email: true, firstName: true, lastName: true, studentNo: true, isSystemAdmin: true, isActive: true, isDemo: true, emailVerifiedAt: true,
         mustChangePassword: true, createdAt: true, deactivatedAt: true, deactivationReason: true, anonymizedAt: true,
         memberships: { select: { role: true, event: { select: { name: true } } } },
         _count: { select: { sessions: { where: { revokedAt: null, expiresAt: { gt: new Date() } } }, applications: true } },

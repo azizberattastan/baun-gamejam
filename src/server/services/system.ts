@@ -152,7 +152,7 @@ export async function runRetention(now = new Date()) {
     await deletePrivateFile(f.storedName);
   }
   const [emails, logins, sessions, tokens, audits] = await Promise.all([
-    db.emailOutbox.deleteMany({ where: { status: "SENT", createdAt: { lt: cutoff(now, policy.emailDays) } } }),
+    db.emailOutbox.deleteMany({ where: { status: { in: ["SENT", "SKIPPED"] }, createdAt: { lt: cutoff(now, policy.emailDays) } } }),
     db.loginAttempt.deleteMany({ where: { createdAt: { lt: cutoff(now, policy.loginAttemptDays) } } }),
     db.session.deleteMany({ where: { OR: [{ expiresAt: { lt: cutoff(now, policy.sessionDays) } }, { revokedAt: { lt: cutoff(now, policy.sessionDays) } }] } }),
     db.authToken.deleteMany({ where: { expiresAt: { lt: cutoff(now, policy.sessionDays) } } }),

@@ -25,6 +25,8 @@ model User {
   isSystemAdmin      Boolean   @default(false)
   isActive           Boolean   @default(true)
   mustChangePassword Boolean   @default(false)
+  /// Sentetik örnek hesap (seed ile gelir): gerçek posta kutusu yoktur, SMTP açıkken bu adrese e-posta gönderilmez
+  isDemo             Boolean   @default(false)
   emailVerifiedAt    DateTime?
   /// Profil (isteğe bağlı, kullanıcı kendisi düzenler)
   bio                String?
@@ -485,6 +487,8 @@ enum EmailStatus {
   PENDING
   SENT
   FAILED
+  /// Alıcı sentetik demo hesap olduğu için bilerek gönderilmedi (yeniden denenmez)
+  SKIPPED
 }
 
 /// Giden e-posta kuyruğu: gönderim hatası iş kaydını bozmaz, tekrar denenir.

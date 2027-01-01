@@ -98,7 +98,7 @@ export async function getOutbox(user: CurrentUser, scope: string) {
   ]);
   const count = (s: string) => counts.find((c) => c.status === s)?._count ?? 0;
   return {
-    sent: count("SENT"), failed: count("FAILED"), pending: count("PENDING"), maxAttempts: MAX_EMAIL_ATTEMPTS,
+    sent: count("SENT"), failed: count("FAILED"), pending: count("PENDING"), skipped: count("SKIPPED"), maxAttempts: MAX_EMAIL_ATTEMPTS,
     recent,
   };
 }
