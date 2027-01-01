@@ -1,0 +1,16 @@
+import { db } from "@/lib/db";
+
+export const dynamic = "force-dynamic";
+
+/**
+ * Sağlık denetimi (kapsayıcı ve izleme araçları için): uygulama ayakta mı, veritabanına ulaşabiliyor mu?
+ * Yanıtta sürüm, yapılandırma ya da hata ayrıntısı yer almaz.
+ */
+export async function GET() {
+  try {
+    await db.$queryRaw`SELECT 1`;
+    return Response.json({ ok: true }, { headers: { "Cache-Control": "no-store" } });
+  } catch {
+    return Response.json({ ok: false }, { status: 503, headers: { "Cache-Control": "no-store" } });
+  }
+}
