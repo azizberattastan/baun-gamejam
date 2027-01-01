@@ -148,3 +148,18 @@ Her tablo için ✓ ve "Prova başarılı" çıktısı beklenir.
 - Betikler yedeği şifrelemez; şifreleme saklandığı ortamda (şifreli disk, parola korumalı arşiv) sağlanmalıdır.
 - Otomatik zamanlama uygulamanın içinde yoktur; barındırma ortamının zamanlayıcısıyla kurulmalıdır.
 - Canlı ortamda uçtan uca geri yükleme provası henüz yapılmamıştır.
+
+## Canlı ortamda (Docker)
+
+Canlı sunucuda betikler uygulama kapsayıcısının içinden çalıştırılır; yedekler kalıcı `backups` birimine yazılır:
+
+```bash
+cd /srv/gamejam
+docker compose -f deploy/compose.yml --env-file deploy/.env exec app npm run db:backup
+docker compose -f deploy/compose.yml --env-file deploy/.env exec app sh -c 'ls -la backups'
+docker compose -f deploy/compose.yml --env-file deploy/.env exec app npm run db:restore -- backups/<dosya> --verify
+```
+
+Sunucudaki `/etc/cron.d/gamejam-yedek` her gece 03:40'ta yedek alacak ve 14 günden eski yedekleri silecek şekilde
+ayarlıdır; çıktısı `/var/log/gamejam-yedek.log` dosyasına yazılır. Yüklenen dosyalar `storage` birimindedir
+(`docker volume inspect gamejam_storage`) ve veritabanı yedeğine dahil değildir; ayrıca kopyalanmalıdır.

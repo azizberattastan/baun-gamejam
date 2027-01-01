@@ -1,6 +1,6 @@
 # Test ve güvenlik raporu
 
-Son çalıştırma: 30 Aralık 2026 · Windows 11, Node.js 22, PostgreSQL (yerel gömülü sunucu, tek bağlantı), Microsoft Edge (başsız).
+Son çalıştırma: 30 Aralık 2026 (yerel) ve 1 Ocak 2027 (canlı ortam) · Windows 11, Node.js 22, PostgreSQL (yerel gömülü sunucu, tek bağlantı), Microsoft Edge (başsız).
 Tüm komutlar depodan tekrar çalıştırılabilir; testler kendi sentetik verisini üretir ve siler. Gerçek kişi verisi kullanılmaz.
 
 ## 1. Özet
@@ -8,8 +8,9 @@ Tüm komutlar depodan tekrar çalıştırılabilir; testler kendi sentetik veris
 | Tür | Komut | Sonuç |
 | --- | --- | --- |
 | Birim testleri (17 dosya) | `npm test` | **271 / 271 geçti** |
-| Entegrasyon testleri (13 dosya, gerçek veritabanı) | `npm run test:integration` | **287 / 287 geçti** (215 sn) |
+| Entegrasyon testleri (13 dosya, gerçek veritabanı) | `npm run test:integration` | **288 / 288** (tam koşu 287 / 287; sonradan eklenen 1 testle `account.test.ts` 25 / 25 ayrıca çalıştırıldı) |
 | Uçtan uca testler (gerçek tarayıcı, üretim derlemesi) | `npm run test:e2e` | **20 / 20 geçti** (51 sn) |
+| Uçtan uca testler, **canlı siteye** karşı (HTTPS) | `E2E_BASE_URL=https://gamejam.91-151-88-116.sslip.io npm run test:e2e` | **20 / 20 geçti** (55 sn) |
 | Tip denetimi | `npm run typecheck` | Hatasız |
 | Kod denetimi | `npx eslint src tests scripts prisma` | Hatasız |
 | Üretim derlemesi | `npm run build` | Başarılı |
@@ -38,13 +39,13 @@ organizatörü, rolü olmayan kullanıcı ve yanlış rol denenir), iş kurallar
 | `notify.test.ts` | 37 | Duyuru, bildirim, e-posta şablonları, hatırlatmalar, yeniden gönderim |
 | `media.test.ts` | 27 | Yükleme, görünürlük, beğeni ve yorum, şikâyet ve moderasyon |
 | `certificates.test.ts` | 18 | Belge koşulları, verme, iptal, doğrulama |
-| `account.test.ts` | 24 | Profil, oturum iptali, hesap pasifleştirme, kişisel verinin silinmesi, ortak listeler, veri saklama, hız sınırı |
+| `account.test.ts` | 25 | Profil, oturum iptali, hesap pasifleştirme, kişisel verinin silinmesi, ortak listeler, veri saklama, hız sınırı |
 | `event-content.test.ts` | 14 | Sponsor, SSS, logo/kapak/düzen, öğrenci doğrulama, devamsızlık uyarıları |
 | `budget.test.ts` | 19 | Bütçe özeti, envanter tahsisi (eş zamanlı), ikram, organizatör görevleri, etkinlik kopyalama |
 | `reports.test.ts` | 10 | Rapor sayıları, süzgeç, tekrar başvuru, karşılaştırma, CSV/Excel/PDF |
 | `acceptance.test.ts` | 18 | Kabul testleri 05, 06, 07 ve 21 |
 
-(Bazı testler birden çok alt durum çalıştırdığı için toplam 287'dir.)
+(Bazı testler birden çok alt durum çalıştırdığı için toplam 288'dir.)
 
 **Uçtan uca testler** (`tests/e2e/site.e2e.ts`) üretim derlemesini gerçek tarayıcıda kullanıcı gibi gezer:
 
@@ -113,6 +114,7 @@ Kod tarafındaki karşılıkları: [savunma-rehberi.md](savunma-rehberi.md).
 | Üretimde SMTP yokken e-posta gövdesi (sıfırlama bağlantısı dahil) sunucu günlüğüne yazılıyordu | Belge yazımı sırasında kod incelemesi | Üretimde gövde loglanmıyor; gönderim başarısız sayılıp kuyrukta bekliyor |
 | İstemci IP adresi `X-Forwarded-For` başlığının ilk değerinden okunuyordu (sahte başlıkla IP sınırı aşılabilirdi) | Kod incelemesi | Güvenilir vekilin yazdığı sağdan N. değer okunuyor (`TRUSTED_PROXY_HOPS`); birim testli |
 | Geri yükleme betiği tek bağlantılı veritabanında kendi kendini bekliyordu | Boş veritabanına gerçek geri yükleme denemesi | Sorgular işlemin dışına alındı |
+| Yedekleme betikleri `.env` dosyası yokken (kapsayıcıda) çöküyordu | Canlı sunucuda ilk yedek denemesi | `.env` isteğe bağlı okunuyor; değerler ortam değişkeninden de alınıyor |
 
 ## 5. Performans ölçümü
 
@@ -166,7 +168,13 @@ Planlanan iş: teslimden sonra Zod 4 ve Next.js 16 sürümlerine geçiş.
   bağlantılarla bulut veritabanında tekrar koşulmalıdır. Kilit ve tekil kısıt mantığı veritabanı düzeyindedir, bağlantı
   sayısından bağımsızdır.
 - Performans ölçümü aynı makinede yapıldı (ağ gecikmesi yok). Canlı ortamda tekrar ölçülmelidir.
-- Geri yükleme yerel ikinci bir veritabanında denendi; bulut veritabanında denenmedi.
+- **Canlı ortamda doğrulananlar (1 Ocak 2027):** HTTPS sertifikası geçerli (Let's Encrypt); güvenlik başlıkları gönderiliyor;
+  oturumsuz panel isteği 307, olmayan sayfa ve oturumsuz özel dosya ucu 404 dönüyor; uçtan uca testler 20 / 20; yedek alındı
+  (72 tablo, 1584 satır) ve geçici şemaya geri yükleme provası başarılı; gece yedeği komutu elle bir kez çalıştırıldı.
+- Boş veritabanına gerçek geri yükleme yerel ikinci bir veritabanında denendi; canlı verinin üzerine yazılarak denenmedi.
+  Zamanlanmış gece yedeğinin kendiliğinden çalıştığı henüz gözlenmedi (ilk çalışma bu gece).
+- Canlı ortamda SMTP tanımlı değil; e-posta gönderimi canlıda doğrulanmadı.
+- Canlı ortamda performans ölçümü yapılmadı (§5 yerel ölçümdür).
 - QR yoklama gerçek telefonla, video yükleme gerçek video dosyasıyla tarayıcıda denenmedi (servis düzeyinde sınandı).
 - Gerçek SMTP sunucusuyla gönderim ve sunucusuz ortamda dış zamanlayıcı denenmedi.
 - Mermaid diyagramları (mimari ve ER) bir görüntüleyicide çizdirilerek kontrol edilmedi.

@@ -1,0 +1,6 @@
+# Ortak Caddy'nin Caddyfile dosyasına eklenecek bölüm. Caddy kapsayıcısı "web" ağında olmalıdır.
+# HTTPS sertifikası (Let's Encrypt) Caddy tarafından kendiliğinden alınır ve yenilenir.
+gamejam.ornek.com {
+	encode zstd gzip
+	reverse_proxy gamejam-app:3000
+}

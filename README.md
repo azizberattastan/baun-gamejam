@@ -3,6 +3,14 @@
 Balıkesir Üniversitesi oyun geliştirme kampı ve Game Jam etkinliklerinin başvurudan arşive kadar yönetimi.
 İleri İnternet Programlama dönem projesi.
 
+| | |
+| --- | --- |
+| **Canlı uygulama** | https://gamejam.91-151-88-116.sslip.io |
+| **Kaynak kodu** | https://github.com/azizberattastan/baun-gamejam |
+| **Teknik belgeler** | [docs/](docs/) — mimari, ER diyagramı, yetki matrisi, API, tehdit analizi, test raporu, kurulum, yedekleme |
+
+Sitedeki tüm kişi ve etkinlik verileri sentetiktir.
+
 ## Teknolojiler
 
 | Katman | Seçim | Gerekçe |
@@ -61,7 +69,7 @@ Hiç kurulum istemiyorsan yerel geliştirme için `npx prisma dev` komutu gömü
 
 ## Demo hesaplar (sentetik)
 
-Hepsinin şifresi `.env` içindeki `SEED_DEMO_PASSWORD` değeridir.
+Hepsinin şifresi `.env` içindeki `SEED_DEMO_PASSWORD` değeridir (depoda yer almaz). Canlı ortamdaki demo hesapların şifresi teslim notunda ayrıca iletilir.
 
 | Rol | E-posta |
 | --- | --- |
@@ -202,7 +210,7 @@ Hepsinin şifresi `.env` içindeki `SEED_DEMO_PASSWORD` değeridir.
 | Komut | Kapsam |
 | --- | --- |
 | `npm test` | 271 birim testi: saf kural modülleri (puanlama, takım oluşturma, yoklama, teslim penceresi, dosya denetimi, jüri hesabı, bildirim, medya, belge, hesap, bütçe, sayfa düzeni, dışa aktarım, görev günlüğü, istemci IP'si) |
-| `npm run test:integration` | 287 entegrasyon testi: servis katmanı gerçek PostgreSQL'e karşı (kendi sentetik verisini oluşturur ve temizler) |
+| `npm run test:integration` | 288 entegrasyon testi: servis katmanı gerçek PostgreSQL'e karşı (kendi sentetik verisini oluşturur ve temizler) |
 | `npm run test:e2e` | 20 uçtan uca test: gerçek tarayıcıda (Edge/Chrome) ziyaretçi, öğrenci, mobil ve organizatör yolculukları — çalışan uygulamaya karşı (`npm run build && npm run start`; farklı adres için `E2E_BASE_URL`) |
 | `npm run perf` | Ölçümlü performans testi: eş zamanlı isteklerle p50 / p95 yanıt süreleri |
 | `npm run audit:deps` | Bağımlılık güvenlik denetimi |
@@ -229,10 +237,17 @@ Ayrıntı: [docs/yedekleme.md](docs/yedekleme.md). Yüklenen dosyalar (`storage/
 - Yazı tipleri: Russo One (başlık), Rubik (metin), Jersey 15 (piksel etiketler) — projeye gömülüdür (`@fontsource`), derleme ve çalışma sırasında dış sunucuya istek atılmaz
 - Tasarım kararlarının dayandığı araştırma: [docs/arastirma-oyun-temali-siteler.md](docs/arastirma-oyun-temali-siteler.md)
 
-## Canlıya alma için kalanlar
+## Canlı ortam
 
-Kod tarafı tamamdır; canlıya alma adımları [docs/kurulum-ve-deploy.md](docs/kurulum-ve-deploy.md) içindedir ve hesap gerektirdiği için elle yapılacaktır:
-bulut PostgreSQL (Neon) açmak, kalıcı diskli bir Node barındırmaya dağıtmak, SMTP tanımlamak, GitHub deposuna göndermek.
+Uygulama bir Linux sunucuda (Ubuntu 24.04) Docker Compose ile çalışır: uygulama ve PostgreSQL ayrı kapsayıcılarda,
+önlerinde HTTPS sertifikasını kendiliğinden alıp yenileyen Caddy ters vekili vardır. Yüklenen dosyalar ve veritabanı
+kalıcı birimlerde tutulur. Kurulum ve güncelleme adımları: [docs/kurulum-ve-deploy.md](docs/kurulum-ve-deploy.md) §7.
+
+- Sağlık denetimi: `/api/health`
+- Veritabanı yedeği her gece 03:40'a zamanlanmıştır (14 günlük saklama); ayrıntı: [docs/yedekleme.md](docs/yedekleme.md).
+- Demo rol hesapları yukarıdaki tablodadır. Canlı ortamda e-posta gönderimi (SMTP) tanımlı değildir; yeni kayıt olan
+  bir hesabın e-postasını sistem yöneticisi **Panel → Kullanıcılar** sayfasından elle doğrulanmış sayabilir.
+- Uçtan uca testler canlı adrese karşı da çalıştırıldı (`E2E_BASE_URL=https://… npm run test:e2e`): 20 / 20.
 
 ## Bilinen sınırlılıklar
 
@@ -250,6 +265,7 @@ bulut PostgreSQL (Neon) açmak, kalıcı diskli bir Node barındırmaya dağıtm
 - Yüklenen dosyalar için virüs taraması yoktur (tür, yol ve boyut doğrulanır; dosyalar sunucuda çalıştırılmaz).
 - Bağımlılık denetimi (`npm audit`) Next.js, Prisma CLI ve Zod'un eski ana sürümlerinde uyarı veriyor; düzeltmeler ana sürüm yükseltmesi gerektirdiği için ertelendi. Etkilenen kod yolları bu projede kullanılmıyor (değerlendirme: docs/test-raporu.md).
 - Hesap silme ve saklama işi verilmiş belgelerdeki adı silmez (belge doğrulamanın bütünlüğü için); bu, aydınlatma metninde belirtilir.
-- Geri yükleme betiği gerçek bir bulut veritabanında değil, yerel ikinci bir veritabanında denendi.
+- Boş veritabanına gerçek geri yükleme yalnızca yerel ikinci bir veritabanında denendi. Canlıda yedek alındı ve geçici şemaya geri yükleme provası yapıldı; canlı verinin üzerine geri yükleme denenmedi.
+- Canlı ortamda SMTP tanımlı değil: doğrulama, şifre sıfırlama ve bildirim e-postaları gönderilmiyor (kuyrukta bekliyor). Canlı adres ücretsiz bir `sslip.io` alt alanıdır.
 - CSP, Next.js satır içi betikleri için `'unsafe-inline'` içeriyor (nonce tabanlı CSP'ye geçilebilir).
-- Dosyalar yerel diskte (`storage/` altında `private`, `media`, `games`) tutuluyor; üretimde kalıcı bir nesne depolamaya taşınmalı.
+- Dosyalar sunucu diskinde (`storage/` altında `private`, `media`, `games`; canlıda kalıcı Docker birimi) tutuluyor; birden çok sunucuya ölçeklemek için nesne depolamaya taşınmalı.

@@ -1,0 +1,13 @@
+node_modules
+.next
+.git
+.env
+.env.*
+!.env.example
+storage
+backups
+coverage
+npm-debug.log*
+*.tsbuildinfo
+.vercel
+deploy/.env
