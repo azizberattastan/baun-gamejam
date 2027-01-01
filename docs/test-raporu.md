@@ -8,7 +8,7 @@ Tüm komutlar depodan tekrar çalıştırılabilir; testler kendi sentetik veris
 | Tür | Komut | Sonuç |
 | --- | --- | --- |
 | Birim testleri (17 dosya) | `npm test` | **271 / 271 geçti** |
-| Entegrasyon testleri (13 dosya, gerçek veritabanı) | `npm run test:integration` | **288 / 288** (tam koşu 287 / 287; sonradan eklenen 1 testle `account.test.ts` 25 / 25 ayrıca çalıştırıldı) |
+| Entegrasyon testleri (14 dosya, gerçek veritabanı) | `npm run test:integration` | **294 / 294** (tam koşu, 174 sn) |
 | Uçtan uca testler (gerçek tarayıcı, üretim derlemesi) | `npm run test:e2e` | **20 / 20 geçti** (51 sn) |
 | Uçtan uca testler, **canlı siteye** karşı (HTTPS) | `E2E_BASE_URL=https://gamejam.91-151-88-116.sslip.io npm run test:e2e` | **20 / 20 geçti** (55 sn) |
 | Tip denetimi | `npm run typecheck` | Hatasız |
@@ -44,8 +44,9 @@ organizatörü, rolü olmayan kullanıcı ve yanlış rol denenir), iş kurallar
 | `budget.test.ts` | 19 | Bütçe özeti, envanter tahsisi (eş zamanlı), ikram, organizatör görevleri, etkinlik kopyalama |
 | `reports.test.ts` | 10 | Rapor sayıları, süzgeç, tekrar başvuru, karşılaştırma, CSV/Excel/PDF |
 | `acceptance.test.ts` | 18 | Kabul testleri 05, 06, 07 ve 21 |
+| `email-demo.test.ts` | 6 | SMTP açıkken sentetik demo hesaplara gönderim yapılmaması (sahte SMTP taşıyıcısıyla), gerçek adreslere gönderim, yeniden deneme |
 
-(Bazı testler birden çok alt durum çalıştırdığı için toplam 288'dir.)
+(Bazı testler birden çok alt durum çalıştırdığı için toplam 294'tür.)
 
 **Uçtan uca testler** (`tests/e2e/site.e2e.ts`) üretim derlemesini gerçek tarayıcıda kullanıcı gibi gezer:
 
@@ -111,6 +112,7 @@ Kod tarafındaki karşılıkları: [savunma-rehberi.md](savunma-rehberi.md).
 | Üretim derlemesinde kök düzeni yenileyen işlemler (etkinlik ayarı, duyuru, sonuç kesinleştirme) "kaydediliyor" durumunda askıda kalıyordu; veri kaydediliyor ama arayüz dönmüyordu. Geliştirme sunucusunda görünmüyordu. | E2E testi üretim derlemesine karşı çalıştırılınca | Kök düzeydeki `loading.tsx` (Suspense sınırı) kaldırıldı; yerine istemci tarafı gezinme çubuğu kondu |
 | Aynı nedenle yetkisiz sayfalar 404 yerine 200 (içerikte "bulunamadı"), oturumsuz panel istekleri 307 yerine 200 dönüyordu | E2E durum kodu denetimi | Akış sınırı kaldırıldı; oturumsuz istek için ara katman yönlendirmesi eklendi |
 | Eş zamanlı yükte ana sayfa 11–21 saniye sürüyor, yer yer hata veriyordu | Performans ölçümü | Herkese açık sorgulara kısa süreli veri önbelleği (§5) |
+| SMTP açıldığında sistem, sentetik demo hesapların (gerçek alan adındaki uydurma adresler) kutularına gerçek ileti gönderecekti | Canlıda SMTP kurulumu öncesi kuyruk incelemesi | Seed hesapları `isDemo` ile işaretleniyor; bu alıcılara gönderim yapılmıyor (`SKIPPED`) |
 | Üretimde SMTP yokken e-posta gövdesi (sıfırlama bağlantısı dahil) sunucu günlüğüne yazılıyordu | Belge yazımı sırasında kod incelemesi | Üretimde gövde loglanmıyor; gönderim başarısız sayılıp kuyrukta bekliyor |
 | İstemci IP adresi `X-Forwarded-For` başlığının ilk değerinden okunuyordu (sahte başlıkla IP sınırı aşılabilirdi) | Kod incelemesi | Güvenilir vekilin yazdığı sağdan N. değer okunuyor (`TRUSTED_PROXY_HOPS`); birim testli |
 | Geri yükleme betiği tek bağlantılı veritabanında kendi kendini bekliyordu | Boş veritabanına gerçek geri yükleme denemesi | Sorgular işlemin dışına alındı |

@@ -149,7 +149,8 @@ Hepsinin şifresi `.env` içindeki `SEED_DEMO_PASSWORD` değeridir (depoda yer a
 - **Yönetilebilir e-posta şablonları (`/panel/sablonlar`):** sistemin gönderdiği 21 e-postanın konu ve metni panelden değiştirilir; `{{ad}}` biçimli değişkenler, örnek veriyle canlı ön izleme, varsayılana döndürme. Öncelik: etkinliğe özel şablon → genel şablon → koddaki varsayılan. Hesap şablonlarını (doğrulama, şifre sıfırlama) yalnızca sistem yöneticisi değiştirir. Bilinmeyen değişken ve zorunlu değişkenin (ör. doğrulama bağlantısı) çıkarılması reddedilir
 - **Otomatik hatırlatmalar:** başvuru son günü, katılım onayı, eğitim, oyun teslimi ve jüri değerlendirmesi. Her biri etkinlik bazında açılıp kapatılır, kaç saat önce gideceği ve e-posta gönderilip gönderilmeyeceği ayarlanır. Aynı hatırlatma aynı kişiye bir kez gider (veritabanında tekil anahtar); tarih değişirse (ör. süre uzatma) yeni tarih için yeniden gönderilir
 - **Zamana bağlı işler:** planlı duyuruların dağıtımı, hatırlatmalar, sonuç duyurusu, süresi dolan davetler ve başarısız e-postaların yeniden denenmesi sunucu sürecinde dakikada bir çalışır (`src/instrumentation.ts`); istekleri bekletmez. Sunucusuz barındırma için `CRON_SECRET` korumalı `/api/cron/tick` ucu vardır. Her adım tekrar çalıştırılabilir olduğundan görev iki yerde aynı anda çalışsa da mükerrer bildirim oluşmaz
-- **Gönderim durumu:** e-posta kuyruğunun durumu (gönderildi / bekliyor / başarısız), son gönderimler ve başarısızları yeniden deneme. Organizatör yalnızca kendi etkinliğinin gönderimlerini görür; gizlilik için e-posta metinleri gösterilmez
+- **Demo hesaplara e-posta gitmez:** örnek hesapların adresleri gerçek alan adında ama uydurma olduğundan, gerçek SMTP açıkken bu alıcılara gönderim yapılmaz; ileti kuyrukta "gönderilmedi" olarak görünür
+- **Gönderim durumu:** e-posta kuyruğunun durumu (gönderildi / bekliyor / başarısız / gönderilmedi), son gönderimler ve başarısızları yeniden deneme. Organizatör yalnızca kendi etkinliğinin gönderimlerini görür; gizlilik için e-posta metinleri gösterilmez
 - **Demo:** örnek etkinliklerde yayınlanmış, planlanmış ve taslak duyurular; okunmuş ve okunmamış bildirimler
 
 ## Tamamlanan (Aşama 9)
@@ -210,7 +211,7 @@ Hepsinin şifresi `.env` içindeki `SEED_DEMO_PASSWORD` değeridir (depoda yer a
 | Komut | Kapsam |
 | --- | --- |
 | `npm test` | 271 birim testi: saf kural modülleri (puanlama, takım oluşturma, yoklama, teslim penceresi, dosya denetimi, jüri hesabı, bildirim, medya, belge, hesap, bütçe, sayfa düzeni, dışa aktarım, görev günlüğü, istemci IP'si) |
-| `npm run test:integration` | 288 entegrasyon testi: servis katmanı gerçek PostgreSQL'e karşı (kendi sentetik verisini oluşturur ve temizler) |
+| `npm run test:integration` | 294 entegrasyon testi: servis katmanı gerçek PostgreSQL'e karşı (kendi sentetik verisini oluşturur ve temizler) |
 | `npm run test:e2e` | 20 uçtan uca test: gerçek tarayıcıda (Edge/Chrome) ziyaretçi, öğrenci, mobil ve organizatör yolculukları — çalışan uygulamaya karşı (`npm run build && npm run start`; farklı adres için `E2E_BASE_URL`) |
 | `npm run perf` | Ölçümlü performans testi: eş zamanlı isteklerle p50 / p95 yanıt süreleri |
 | `npm run audit:deps` | Bağımlılık güvenlik denetimi |

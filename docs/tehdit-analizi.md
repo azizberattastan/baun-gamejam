@@ -90,6 +90,7 @@ kullanılmaz ve kesintisi sistemi durdurmaz.
 | Onaylanmış kaydın sonradan değiştirilmesi | Onaylı jüri değerlendirmesi kilitlidir; kesinleşen ve açıklanan sonuç değiştirilemez; onaylı hakediş tarifeden etkilenmez; ödenmiş hakediş düzeltilemez | `jury.ts`, `training.ts` (kabul testleri 14, 16) |
 | Yarış durumuyla kuralın delinmesi (kota, tek oy, stok, tek belge) | Satır kilidi, koşullu güncelleme, tekil kısıt + `ON CONFLICT` | [er-diyagrami.md](er-diyagrami.md) §4 (kabul testleri 02, 09, 24) |
 | Ağırlık / kural ayarlarının tutarsız kaydı | Ağırlık toplamı 100 değilse reddedilir; puanlanmış kriter silinemez | `validateWeights` — `src/lib/scoring.ts`; `validateCriteria` — `src/lib/jury-rules.ts` (kabul testi 15) |
+| Sentetik demo adreslerine gerçek e-posta gitmesi (adresler gerçek alan adında: başkasının kutusuna düşebilir ya da toplu geri dönüş gönderen hesabı engelletir) | Seed hesapları `isDemo` ile işaretlenir; SMTP açıkken bu alıcılara gönderim yapılmaz, ileti `SKIPPED` olur ve yeniden denenmez | `isDemoRecipient`, `deliver` — `src/lib/email.ts`; `tests/integration/email-demo.test.ts` |
 | E-posta başlığı enjeksiyonu / şablonla içerik enjeksiyonu | Konu tek satıra indirilir; değişken değerleri yeniden işlenmez; bilinmeyen değişken reddedilir | `cleanSubject`, `renderTemplate`, `validateTemplate` — `src/lib/notify-rules.ts` |
 | CSV / Excel formül enjeksiyonu | `=`, `+`, `-`, `@`, sekme, satır başı ile başlayan metnin başına tek tırnak | `neutralize` — `src/lib/tabular.ts`; dışa aktarım route'ları |
 

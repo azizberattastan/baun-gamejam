@@ -45,6 +45,7 @@ erDiagram
     boolean isSystemAdmin
     boolean isActive
     boolean mustChangePassword
+    boolean isDemo "sentetik örnek hesap: e-posta gönderilmez"
     datetime emailVerifiedAt "boş olabilir"
     string bio "boş olabilir"
     string github "boş olabilir"
@@ -771,7 +772,7 @@ erDiagram
     string subject
     string body
     string template
-    EmailStatus status
+    EmailStatus status "PENDING, SENT, FAILED, SKIPPED"
     int attempts
     string lastError "boş olabilir"
     datetime sentAt "boş olabilir"
