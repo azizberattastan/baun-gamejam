@@ -162,3 +162,67 @@ Tüm veriler sentetiktir; gerçek öğrenci verisi kullanılmaz.
 - [ ] Zamanlayıcı çalışıyor (süreç içi ya da `/api/cron/tick`)
 - [ ] Demo hesapların şifresi güçlü ve paylaşılan belgelerde yazmıyor
 - [ ] Yedekleme zamanlanmış ve bir geri yükleme provası yapılmış
+
+## 9. Kendi sunucuda Docker ile yayın (canlı ortamın kurulumu)
+
+Canlı ortam bu yöntemle kuruludur: tek bir Linux sunucuda, Docker Compose ile **uygulama** ve **PostgreSQL** iki ayrı
+kapsayıcıda çalışır; önlerinde HTTPS sertifikasını kendiliğinden alan bir ters vekil (Caddy) vardır. Yüklenen dosyalar ve
+veritabanı kalıcı Docker birimlerinde tutulur, bu yüzden §4'teki "kalıcı disk" şartı karşılanır ve sunucusuz ortamın
+yükleme boyutu sınırı yoktur.
+
+```
+internet ──HTTPS──> Caddy (80/443) ──"web" ağı──> gamejam-app:3000 ──iç ağ──> db:5432 (dışarıya kapalı)
+                                                   │
+                                                   ├─ birim: storage  (transkript, medya, oyun derlemeleri)
+                                                   └─ birim: backups  (npm run db:backup çıktıları)
+```
+
+Dosyalar: `Dockerfile`, `deploy/compose.yml`, `deploy/.env.example`, `deploy/Caddyfile.ornek`.
+
+### Kurulum adımları
+
+```bash
+# 1) Depoyu sunucuya al
+git clone https://github.com/azizberattastan/baun-gamejam.git /srv/gamejam && cd /srv/gamejam
+
+# 2) Gizli değerleri oluştur (depoya girmez)
+cp deploy/.env.example deploy/.env
+#    POSTGRES_PASSWORD  → openssl rand -hex 24
+#    APP_URL            → sitenin https adresi
+#    SEED_DEMO_PASSWORD → demo hesapların şifresi
+chmod 600 deploy/.env
+
+# 3) Ters vekilin ağı (yoksa) ve kapsayıcılar
+docker network inspect web >/dev/null 2>&1 || docker network create web
+docker compose -f deploy/compose.yml --env-file deploy/.env up -d --build
+#    Uygulama açılırken bekleyen migrasyonları kendisi uygular (prisma migrate deploy).
+
+# 4) Örnek veri ve demo hesaplar (bir kez)
+docker compose -f deploy/compose.yml --env-file deploy/.env exec app npm run db:seed
+
+# 5) Caddy'ye site bloğunu ekle (deploy/Caddyfile.ornek) ve yeniden yükle
+docker exec caddy caddy validate --config /etc/caddy/Caddyfile && docker exec caddy caddy reload --config /etc/caddy/Caddyfile
+```
+
+### Güncelleme, yedek ve geri dönüş
+
+```bash
+cd /srv/gamejam && git pull
+docker compose -f deploy/compose.yml --env-file deploy/.env up -d --build      # yeni sürüm
+docker compose -f deploy/compose.yml --env-file deploy/.env exec app npm run db:backup   # yedek (backups birimine)
+docker compose -f deploy/compose.yml --env-file deploy/.env logs -f app       # günlükler
+git checkout <önceki-commit> && docker compose -f deploy/compose.yml --env-file deploy/.env up -d --build   # geri dönüş
+```
+
+### Güvenlik notları
+
+- Veritabanı portu dışarıya yayınlanmaz; yalnızca uygulama kapsayıcısı iç ağdan ulaşır. Uygulamanın portu da
+  yayınlanmaz, dışarıdan yalnızca Caddy üzerinden (HTTPS) erişilir.
+- Uygulama kapsayıcıda yetkisiz kullanıcıyla (`node`) ve `no-new-privileges` ile çalışır; bellek sınırı vardır
+  (aynı sunucudaki diğer uygulamaları etkilememesi için).
+- Gizli değerler yalnızca sunucudaki `deploy/.env` dosyasındadır (izin 600); imaja ve depoya girmez.
+- Önde tek vekil olduğundan `TRUSTED_PROXY_HOPS=1`: istemci IP'si Caddy'nin yazdığı değerden okunur.
+- Zamanlanmış işler (duyuru, hatırlatma, belge, veri saklama) uzun ömürlü kapsayıcı sürecinde dakikada bir çalışır;
+  dış zamanlayıcı gerekmez.
+- SMTP tanımlanana kadar e-postalar gönderilmez (kuyrukta "başarısız" bekler, içerik loglanmaz). Bu sırada yeni
+  kayıt olan kullanıcının e-postasını sistem yöneticisi **Kullanıcılar** sayfasından elle doğrulanmış sayabilir.

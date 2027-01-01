@@ -1,0 +1,65 @@
+# BAÜN Game Jam — kendi sunucuda yayın (Docker Compose).
+# Kullanım (sunucuda, depo kökünde):  docker compose -f deploy/compose.yml --env-file deploy/.env up -d --build
+# Gizli değerler deploy/.env dosyasındadır (depoya girmez); örnek: deploy/.env.example
+name: gamejam
+
+services:
+  db:
+    image: postgres:17
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: gamejam
+      POSTGRES_USER: gamejam
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?deploy/.env içinde POSTGRES_PASSWORD tanımlanmalı}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U gamejam -d gamejam"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks: [internal]
+    mem_limit: 768m
+    # Veritabanı dışarıya açılmaz: port yayınlanmaz, yalnızca uygulama kapsayıcısı iç ağdan ulaşır.
+
+  app:
+    build:
+      context: ..
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://gamejam:${POSTGRES_PASSWORD}@db:5432/gamejam
+      APP_URL: ${APP_URL:?deploy/.env içinde APP_URL tanımlanmalı}
+      ALLOWED_EMAIL_DOMAINS: ${ALLOWED_EMAIL_DOMAINS:-ogr.balikesir.edu.tr,balikesir.edu.tr}
+      SEED_DEMO_PASSWORD: ${SEED_DEMO_PASSWORD:-}
+      CRON_SECRET: ${CRON_SECRET:-}
+      # Önde tek vekil (Caddy) var: istemci IP'si X-Forwarded-For başlığının son değeridir.
+      TRUSTED_PROXY_HOPS: ${TRUSTED_PROXY_HOPS:-1}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASS: ${SMTP_PASS:-}
+      SMTP_FROM: ${SMTP_FROM:-BAÜN Game Jam <noreply@example.com>}
+    volumes:
+      - storage:/app/storage
+      - backups:/app/backups
+    networks:
+      internal:
+      # Ortak ters vekilin (Caddy) ağı; uygulama buradan "gamejam-app" adıyla görünür. Port dışarıya yayınlanmaz.
+      web:
+        aliases: [gamejam-app]
+    mem_limit: 1g
+    security_opt:
+      - no-new-privileges:true
+
+volumes:
+  pgdata:
+  storage:
+  backups:
+
+networks:
+  internal:
+  web:
+    external: true
