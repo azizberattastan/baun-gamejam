@@ -56,8 +56,8 @@ const FAQS = [
 async function upsertUser(email: string, firstName: string, lastName: string, hash: string, extra: object = {}) {
   return db.user.upsert({
     where: { email },
-    update: {},
-    create: { email, firstName, lastName, passwordHash: hash, emailVerifiedAt: new Date(), ...extra },
+    update: { isDemo: true },
+    create: { email, firstName, lastName, passwordHash: hash, emailVerifiedAt: new Date(), isDemo: true, ...extra },
   });
 }
 
@@ -320,6 +320,16 @@ async function main() {
     await seedBudgetDemo(db, open.id, { around: open.jamStart!, organizerIds: orgIds, progress: 0.15, scale: 1.2 }),
   ].filter(Boolean).length;
   if (budgets) console.log(`${budgets} etkinlik için bütçe, envanter, ikram planı ve görevler eklendi.`);
+
+  // Demo işareti eklenmeden önce kurulmuş veritabanları: örnek başvuru sahipleri yeniden oluşturulmadığı
+  // için işaretsiz kalır. Demo şifresini taşıyan hesap örnek hesaptır; gerçek e-posta almaması için işaretlenir.
+  const unmarked = await db.user.findMany({ where: { isDemo: false, anonymizedAt: null }, select: { id: true, passwordHash: true } });
+  const demoIds: string[] = [];
+  for (const u of unmarked) if (await bcrypt.compare(demoPassword, u.passwordHash)) demoIds.push(u.id);
+  if (demoIds.length) {
+    await db.user.updateMany({ where: { id: { in: demoIds } }, data: { isDemo: true } });
+    console.log(`${demoIds.length} eski örnek hesap demo olarak işaretlendi.`);
+  }
 
   console.log(`Seed tamam: admin=${admin.email}, 4 etkinlik, ${Object.keys(FACULTIES).length} fakülte.`);
 }

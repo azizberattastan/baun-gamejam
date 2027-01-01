@@ -5,6 +5,17 @@ import { env } from "@/lib/env";
 
 const MAX_ATTEMPTS = 5;
 
+/** Demo hesaba gönderilmeyen iletinin kuyrukta görünen açıklaması. */
+export const DEMO_SKIP_NOTE = "Alıcı sentetik demo hesap: gerçek e-posta gönderilmez.";
+
+/**
+ * Örnek (seed) hesapların adresleri gerçek bir alan adında ama uydurmadır. Gerçek SMTP açıkken bu
+ * adreslere ileti göndermek, var olmayan ya da başkasına ait posta kutularına yazmak olur.
+ */
+export async function isDemoRecipient(email: string) {
+  return (await db.user.count({ where: { email: email.toLowerCase(), isDemo: true } })) > 0;
+}
+
 function transport() {
   if (!env.SMTP_HOST) return null;
   return nodemailer.createTransport({
@@ -39,10 +50,14 @@ export async function enqueueEmails(msgs: OutboxMessage[]) {
 
 export async function deliver(id: string) {
   const row = await db.emailOutbox.findUnique({ where: { id } });
-  if (!row || row.status === "SENT" || row.attempts >= MAX_ATTEMPTS) return;
+  if (!row || row.status === "SENT" || row.status === "SKIPPED" || row.attempts >= MAX_ATTEMPTS) return;
   const t = transport();
   try {
     if (t) {
+      if (await isDemoRecipient(row.to)) {
+        await db.emailOutbox.update({ where: { id }, data: { status: "SKIPPED", lastError: DEMO_SKIP_NOTE } });
+        return;
+      }
       await t.sendMail({ from: env.SMTP_FROM, to: row.to, subject: row.subject, text: row.body });
     } else if (env.NODE_ENV === "development") {
       // SMTP ayarlanmamış (yalnızca geliştirme): e-posta sunucu konsoluna yazılır.

@@ -76,6 +76,7 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
                       {u.anonymizedAt ? <Badge>Verisi silindi</Badge> : !u.isActive && <Badge tone="warning">Pasif</Badge>}
                       {!u.emailVerifiedAt && !u.anonymizedAt && <Badge>Doğrulanmamış</Badge>}
                       {u.mustChangePassword && <Badge>Geçici şifre</Badge>}
+                      {u.isDemo && <span title="Sentetik örnek hesap: gerçek e-posta gönderilmez"><Badge>Demo</Badge></span>}
                     </p>
                     <p className="mt-1 break-all text-sm text-muted">
                       {u.email}{u.studentNo ? ` · ${u.studentNo}` : ""} · Kayıt {fmtDate(u.createdAt)}

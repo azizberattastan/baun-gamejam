@@ -14,7 +14,7 @@ export const metadata = { title: "E-posta şablonları" };
 export const dynamic = "force-dynamic";
 
 const SOURCE = { custom: ["Özelleştirildi", "primary"], global: ["Genel ayardan", "accent"], default: ["Varsayılan", "neutral"] } as const;
-const STATUS = { SENT: ["Gönderildi", "success"], FAILED: ["Başarısız", "danger"], PENDING: ["Bekliyor", "warning"] } as const;
+const STATUS = { SENT: ["Gönderildi", "success"], FAILED: ["Başarısız", "danger"], PENDING: ["Bekliyor", "warning"], SKIPPED: ["Gönderilmedi", "neutral"] } as const;
 
 export default async function TemplatesPage({ searchParams }: { searchParams: Promise<{ kapsam?: string }> }) {
   const user = await requireActiveUser("/panel/sablonlar");
@@ -84,15 +84,15 @@ export default async function TemplatesPage({ searchParams }: { searchParams: Pr
             <ActionForm action={retryOutboxAction.bind(null, scope)} submitLabel={<><RefreshCw className="size-4" aria-hidden /> Başarısızları yeniden dene</>} size="sm" variant="secondary" inline />
           )}
         </div>
-        <dl className="grid grid-cols-3 gap-3 text-center">
-          {[["Gönderildi", outbox.sent, "text-success"], ["Bekliyor", outbox.pending, "text-warning"], ["Başarısız", outbox.failed, "text-danger"]].map(([k, v, c]) => (
+        <dl className="grid grid-cols-2 gap-3 text-center sm:grid-cols-4">
+          {[["Gönderildi", outbox.sent, "text-success"], ["Bekliyor", outbox.pending, "text-warning"], ["Başarısız", outbox.failed, "text-danger"], ["Demo: gönderilmedi", outbox.skipped, "text-muted"]].map(([k, v, c]) => (
             <div key={k as string} className="rounded-lg bg-surface-2 px-2 py-3">
               <dd className={cn("font-pixel text-2xl", c as string)}>{v}</dd>
               <dt className="mt-1 text-xs text-muted">{k}</dt>
             </div>
           ))}
         </dl>
-        <p className="text-xs text-muted">Başarısız gönderimler arka planda kendiliğinden yeniden denenir (en fazla {outbox.maxAttempts} deneme). E-posta gönderilemese de ilgili işlem (kabul, duyuru vb.) kayıtlı kalır. Gizlilik için e-posta metinleri burada gösterilmez.</p>
+        <p className="text-xs text-muted">Başarısız gönderimler arka planda kendiliğinden yeniden denenir (en fazla {outbox.maxAttempts} deneme). E-posta gönderilemese de ilgili işlem (kabul, duyuru vb.) kayıtlı kalır. Sentetik demo hesapların gerçek posta kutusu olmadığı için onlara e-posta gönderilmez. Gizlilik için e-posta metinleri burada gösterilmez.</p>
         {outbox.recent.length === 0 ? (
           <p className="text-sm text-muted">Bu kapsamda henüz e-posta gönderilmedi.</p>
         ) : (
@@ -110,8 +110,8 @@ export default async function TemplatesPage({ searchParams }: { searchParams: Pr
                     <td className="max-w-64 truncate px-4 py-2" title={m.subject}>{m.subject}</td>
                     <td className="px-4 py-2">
                       <Badge tone={STATUS[m.status][1]}>{m.status === "SENT" ? <CheckCircle2 className="size-3" aria-hidden /> : m.status === "FAILED" ? <XCircle className="size-3" aria-hidden /> : null}{STATUS[m.status][0]}</Badge>
-                      {m.status !== "SENT" && <span className="ml-2 text-xs text-muted">{m.attempts} deneme</span>}
-                      {m.lastError && <span className="mt-1 block max-w-64 truncate text-xs text-danger" title={m.lastError}>{m.lastError}</span>}
+                      {(m.status === "FAILED" || m.status === "PENDING") && <span className="ml-2 text-xs text-muted">{m.attempts} deneme</span>}
+                      {m.lastError && <span className={cn("mt-1 block max-w-64 truncate text-xs", m.status === "SKIPPED" ? "text-muted" : "text-danger")} title={m.lastError}>{m.lastError}</span>}
                     </td>
                   </tr>
                 ))}

@@ -59,7 +59,7 @@ durur. **Gerçek değerler yalnızca `.env` dosyasında ya da barındırma panel
 | `APP_URL` | Üretimde evet | Uygulamanın dış adresi; e-postalardaki bağlantılar ve QR kodlar bununla üretilir (varsayılan `http://localhost:3000`) |
 | `ALLOWED_EMAIL_DOMAINS` | Hayır | Kayıt için kabul edilen e-posta alan adları, virgülle (varsayılan: üniversitenin öğrenci ve personel alan adları) |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS` | Üretimde evet | Giden posta sunucusu. `SMTP_HOST` boşsa e-posta gönderilmez: geliştirmede konsola yazılır, üretimde kuyrukta "başarısız" olarak bekler (içerik loglanmaz). Port 465 ise TLS doğrudan kullanılır (varsayılan port 587) |
-| `SMTP_FROM` | Hayır | Gönderen adı ve adresi |
+| `SMTP_FROM` | Hayır | Gönderen adı ve adresi. Gmail gibi sağlayıcılarda adres, giriş yapılan hesapla aynı olmalıdır |
 | `TRUSTED_PROXY_HOPS` | Hayır (varsayılan 1) | Uygulamanın önündeki güvenilir vekil sayısı. İstemci IP'si `X-Forwarded-For` başlığının sağdan bu kadarıncı değerinden okunur; 0 ise başlığa güvenilmez |
 | `CRON_SECRET` | Yalnızca dış zamanlayıcı kullanılıyorsa | `/api/cron/tick` ucunu koruyan gizli anahtar (en az 24 karakter, rastgele). Tanımlı değilse uç 404 döner |
 | `DISABLE_BACKGROUND_JOBS` | Hayır | `1` ise süreç içi zamanlayıcı başlatılmaz (sunucusuz barındırma için) |
@@ -213,6 +213,28 @@ docker compose -f deploy/compose.yml --env-file deploy/.env exec app npm run db:
 docker compose -f deploy/compose.yml --env-file deploy/.env logs -f app       # günlükler
 git checkout <önceki-commit> && docker compose -f deploy/compose.yml --env-file deploy/.env up -d --build   # geri dönüş
 ```
+
+### E-posta (SMTP) kurulumu
+
+SMTP bilgileri depoda tutulmaz; sunucuda etkileşimli bir betikle girilir:
+
+```bash
+ssh -t -p 2222 root@<sunucu> "bash /srv/gamejam/deploy/smtp-kur.sh"
+```
+
+Betik sunucu, port, kullanıcı adı, şifre ve gönderen adını sorar (şifre ekranda görünmez, komut satırına ve kabuk
+geçmişine yazılmaz). Önce SMTP sunucusuna giriş dener; giriş başarısızsa hiçbir şeyi değiştirmez. Başarılıysa
+`deploy/.env` içindeki `SMTP_*` satırlarını yazar (izin 600), uygulamayı yeni ayarla yeniden başlatır, sağlık
+denetimini bekler ve istenirse verilen adrese bir deneme iletisi gönderir.
+
+Gmail için: hesapta 2 adımlı doğrulama açılır, Google Hesabı → Güvenlik → **Uygulama şifreleri** bölümünden 16 harfli
+bir şifre üretilir; sunucu `smtp.gmail.com`, port `587`, kullanıcı adı Gmail adresidir. Normal hesap şifresi çalışmaz.
+
+**Demo hesaplar e-posta almaz.** Örnek (seed) hesapların adresleri üniversitenin alan adındadır ama uydurmadır.
+Gerçek SMTP açıkken bu adreslere ileti göndermek, var olmayan ya da başkasına ait posta kutularına yazmak olurdu.
+Bu yüzden seed ile gelen hesaplar `User.isDemo` ile işaretlidir ve kuyruk bu alıcılara SMTP çağrısı yapmaz:
+ileti "Gönderilmedi" (`SKIPPED`) durumuna alınır, yeniden denenmez (`deliver`, `isDemoRecipient` —
+`src/lib/email.ts`). Gerçek kayıt olan kullanıcılar ve kayıtlı olmayan adresler bundan etkilenmez.
 
 ### Güvenlik notları
 

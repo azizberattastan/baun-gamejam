@@ -54,8 +54,8 @@ export async function seedCampDemo(
     const studentNo = `2099${String(1000 + n)}00${n % 10}`;
     const user = await db.user.upsert({
       where: { email },
-      update: {},
-      create: { email, firstName, lastName: rest.join(" "), passwordHash, emailVerifiedAt: new Date(), studentNo, phone: `0555000${String(1000 + n)}` },
+      update: { isDemo: true },
+      create: { email, firstName, lastName: rest.join(" "), passwordHash, emailVerifiedAt: new Date(), isDemo: true, studentNo, phone: `0555000${String(1000 + n)}` },
     });
     // Demo transkripti: yetki kontrollü indirme bağlantısı çalışsın diye küçük bir PDF dosyası yazılır.
     const storedName = `${randomBytes(18).toString("base64url")}.pdf`;
@@ -227,7 +227,7 @@ export async function seedArchiveDemo(db: PrismaClient, eventId: string, organiz
       const [firstName, ...rest] = fullName.split(" ");
       const email = `${slug(fullName)}@ogr.balikesir.edu.tr`;
       const studentNo = `2098${String(1000 + n)}00${n % 10}`;
-      const user = await db.user.upsert({ where: { email }, update: {}, create: { email, firstName, lastName: rest.join(" "), passwordHash, emailVerifiedAt: new Date(), studentNo } });
+      const user = await db.user.upsert({ where: { email }, update: { isDemo: true }, create: { email, firstName, lastName: rest.join(" "), passwordHash, emailVerifiedAt: new Date(), isDemo: true, studentNo } });
       const category = mi === 2 ? ("DESIGNER" as const) : ("PROGRAMMER" as const);
       const storedName = `${randomBytes(18).toString("base64url")}.pdf`;
       const pdf = Buffer.from(`%PDF-1.4\n% Demo transkript (sentetik veri) - ${studentNo}\n%%EOF\n`);

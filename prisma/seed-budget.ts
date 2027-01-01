@@ -206,8 +206,8 @@ export async function seedOpenApplications(db: PrismaClient, eventId: string, pa
     const [firstName, ...rest] = name.split(" ");
     const email = `${tr(name)}@ogr.balikesir.edu.tr`;
     const user = await db.user.upsert({
-      where: { email }, update: {},
-      create: { email, firstName, lastName: rest.join(" "), passwordHash, emailVerifiedAt: new Date(), studentNo: `2100${String(3000 + i)}0${i % 10}`, phone: `0555020${String(1000 + i)}` },
+      where: { email }, update: { isDemo: true },
+      create: { email, firstName, lastName: rest.join(" "), passwordHash, emailVerifiedAt: new Date(), isDemo: true, studentNo: `2100${String(3000 + i)}0${i % 10}`, phone: `0555020${String(1000 + i)}` },
     });
     await apply(user, i + 1, category);
   }
