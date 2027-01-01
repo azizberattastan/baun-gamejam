@@ -49,3 +49,5 @@ next-env.d.ts
 
 # sunucudaki yayın ayarları (gizli değerler)
 /deploy/.env
+/deploy/.env.*
+!/deploy/.env.example
