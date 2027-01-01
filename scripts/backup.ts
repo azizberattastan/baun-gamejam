@@ -10,7 +10,16 @@ import { gzipSync } from "node:zlib";
 import { PrismaClient } from "@prisma/client";
 import { listMigrations, listTables, readTable, tableHash, type Dump } from "./db-backup-lib";
 
-process.loadEnvFile?.(".env");
+// Yerelde .env okunur; kapsayıcıda dosya yoktur, değerler doğrudan ortam değişkeni olarak verilir.
+try {
+  process.loadEnvFile(".env");
+} catch {
+  /* .env yok: ortam değişkenleri kullanılır */
+}
+if (!process.env.DATABASE_URL) {
+  console.error("DATABASE_URL tanımlı değil (.env dosyası ya da ortam değişkeni gerekli).");
+  process.exit(1);
+}
 const db = new PrismaClient();
 
 async function main() {
