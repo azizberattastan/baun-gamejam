@@ -87,7 +87,7 @@ trap - EXIT
 echo "Ayar $ENV_FILE dosyasına yazıldı."
 
 echo "Uygulama yeni ayarla yeniden başlatılıyor..."
-"${COMPOSE[@]}" up -d app >/dev/null
+"${COMPOSE[@]}" up -d app >/dev/null 2>&1
 APP=$("${COMPOSE[@]}" ps -q app)
 for _ in $(seq 1 60); do
   [ "$(docker inspect -f '{{.State.Health.Status}}' "$APP" 2>/dev/null)" = "healthy" ] && break
