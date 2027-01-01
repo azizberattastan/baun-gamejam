@@ -20,6 +20,10 @@ const eslintConfig = [
       "next-env.d.ts",
     ],
   },
+  {
+    // Server Action imzasındaki kullanılmayan (prev, formData) parametreleri _ ile başlar
+    rules: { "@typescript-eslint/no-unused-vars": ["warn", { argsIgnorePattern: "^_" }] },
+  },
 ];
 
 export default eslintConfig;
