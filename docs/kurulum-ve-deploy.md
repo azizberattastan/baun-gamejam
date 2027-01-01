@@ -163,7 +163,7 @@ Tüm veriler sentetiktir; gerçek öğrenci verisi kullanılmaz.
 - [ ] Demo hesapların şifresi güçlü ve paylaşılan belgelerde yazmıyor
 - [ ] Yedekleme zamanlanmış ve bir geri yükleme provası yapılmış
 
-## 9. Kendi sunucuda Docker ile yayın (canlı ortamın kurulumu)
+## 7. Kendi sunucuda Docker ile yayın (canlı ortamın kurulumu)
 
 Canlı ortam bu yöntemle kuruludur: tek bir Linux sunucuda, Docker Compose ile **uygulama** ve **PostgreSQL** iki ayrı
 kapsayıcıda çalışır; önlerinde HTTPS sertifikasını kendiliğinden alan bir ters vekil (Caddy) vardır. Yüklenen dosyalar ve
