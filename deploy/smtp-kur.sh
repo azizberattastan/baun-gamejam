@@ -3,6 +3,11 @@
 #
 #   bash deploy/smtp-kur.sh
 #
+# Şifre dışındaki yanıtlar seçenekle de verilebilir (şifre her zaman klavyeden sorulur):
+#
+#   bash deploy/smtp-kur.sh --gmail adres@gmail.com     # Gmail ayarları; deneme iletisi aynı adrese gider
+#   bash deploy/smtp-kur.sh --sunucu smtp.ornek.com --port 465 --kullanici posta@ornek.com --deneme ben@ornek.com
+#
 # - Bilgiler klavyeden sorulur; şifre ekranda görünmez, kabuk geçmişine ve sohbet kayıtlarına düşmez.
 # - Önce SMTP sunucusuna giriş denenir; giriş başarısızsa hiçbir şey değiştirilmez.
 # - Başarılıysa deploy/.env güncellenir (izinler 600), uygulama yeni ayarla yeniden başlatılır
@@ -15,10 +20,27 @@ COMPOSE=(docker compose -f deploy/compose.yml --env-file "$ENV_FILE")
 [ -f "$ENV_FILE" ] || { echo "Hata: $ENV_FILE bulunamadı (önce kurulum belgesindeki adımları uygulayın)."; exit 1; }
 [ -t 0 ] || { echo "Hata: bu betik etkileşimli çalışır; bir terminalden başlatın."; exit 1; }
 
+OPT_HOST=""; OPT_PORT=""; OPT_USER=""; OPT_NAME=""; OPT_FROM=""; OPT_TEST=""
+need() { [ $# -ge 2 ] && [ -n "$2" ] || { echo "Hata: $1 seçeneği bir değer ister."; exit 1; }; }
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --gmail) need "$@"; OPT_HOST=smtp.gmail.com; OPT_PORT=587; OPT_USER=$2; OPT_FROM=$2; OPT_TEST=$2; OPT_NAME=${OPT_NAME:-BAÜN Game Jam}; shift 2 ;;
+    --sunucu) need "$@"; OPT_HOST=$2; shift 2 ;;
+    --port) need "$@"; OPT_PORT=$2; shift 2 ;;
+    --kullanici) need "$@"; OPT_USER=$2; shift 2 ;;
+    --gonderen-adi) need "$@"; OPT_NAME=$2; shift 2 ;;
+    --deneme) need "$@"; OPT_TEST=$2; shift 2 ;;
+    *) echo "Hata: bilinmeyen seçenek: $1"; exit 1 ;;
+  esac
+done
+
 ask() { # ask "Soru" "varsayılan"
   local answer
   read -rp "$1${2:+ [$2]}: " answer
   printf '%s' "${answer:-${2:-}}"
+}
+pick() { # pick "Soru" "varsayılan" "seçenekle verilen değer": değer verildiyse sormaz
+  if [ -n "${3:-}" ]; then echo "$1: $3" >&2; printf '%s' "$3"; else ask "$1" "${2:-}"; fi
 }
 deny_unsafe() { # .env dosyasında tek tırnak içinde yazılacak değerler
   case "$2" in *"'"*|*$'\n'*|*$'\r'*) echo "Hata: $1 tek tırnak ya da satır sonu içeremez."; exit 1 ;; esac
@@ -27,13 +49,13 @@ deny_unsafe() { # .env dosyasında tek tırnak içinde yazılacak değerler
 echo "== E-posta (SMTP) kurulumu =="
 echo "Gmail için: hesapta 2 adımlı doğrulama açık olmalı; şifre olarak 16 harfli 'uygulama şifresi' girilir."
 echo
-HOST=$(ask "SMTP sunucusu" "smtp.gmail.com")
-PORT=$(ask "Port (587: STARTTLS, 465: TLS)" "587")
-USER_NAME=$(ask "Kullanıcı adı (e-posta adresi)" "")
+HOST=$(pick "SMTP sunucusu" "smtp.gmail.com" "$OPT_HOST")
+PORT=$(pick "Port (587: STARTTLS, 465: TLS)" "587" "$OPT_PORT")
+USER_NAME=$(pick "Kullanıcı adı (e-posta adresi)" "" "$OPT_USER")
 read -rsp "Şifre (yazarken görünmez): " PASS; echo
-FROM_NAME=$(ask "Gönderen adı" "BAÜN Game Jam")
-FROM_ADDR=$(ask "Gönderen adresi" "$USER_NAME")
-TEST_TO=$(ask "Deneme iletisi gönderilecek adres (boş: gönderme)" "")
+FROM_NAME=$(pick "Gönderen adı" "BAÜN Game Jam" "$OPT_NAME")
+FROM_ADDR=$(pick "Gönderen adresi" "$USER_NAME" "$OPT_FROM")
+TEST_TO=$(pick "Deneme iletisi gönderilecek adres (boş: gönderme)" "" "$OPT_TEST")
 
 case "$PORT" in ''|*[!0-9]*) echo "Hata: port sayı olmalı."; exit 1 ;; esac
 [ -n "$USER_NAME" ] && [ -n "$PASS" ] && [ -n "$FROM_ADDR" ] || { echo "Hata: kullanıcı adı, şifre ve gönderen adresi boş olamaz."; exit 1; }
