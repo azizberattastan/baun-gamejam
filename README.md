@@ -246,8 +246,9 @@ kalıcı birimlerde tutulur. Kurulum ve güncelleme adımları: [docs/kurulum-ve
 
 - Sağlık denetimi: `/api/health`
 - Veritabanı yedeği her gece 03:40'a zamanlanmıştır (14 günlük saklama); ayrıntı: [docs/yedekleme.md](docs/yedekleme.md).
-- Demo rol hesapları yukarıdaki tablodadır. Canlı ortamda e-posta gönderimi (SMTP) tanımlı değildir; yeni kayıt olan
-  bir hesabın e-postasını sistem yöneticisi **Panel → Kullanıcılar** sayfasından elle doğrulanmış sayabilir.
+- Demo rol hesapları yukarıdaki tablodadır. Canlı ortamda e-postalar bir Gmail hesabı üzerinden (SMTP) gönderilir;
+  sentetik demo hesaplara gönderim yapılmaz. Gerekirse sistem yöneticisi bir hesabın e-postasını
+  **Panel → Kullanıcılar** sayfasından elle doğrulanmış sayabilir.
 - Uçtan uca testler canlı adrese karşı da çalıştırıldı (`E2E_BASE_URL=https://… npm run test:e2e`): 20 / 20.
 
 ## Bilinen sınırlılıklar
@@ -267,6 +268,6 @@ kalıcı birimlerde tutulur. Kurulum ve güncelleme adımları: [docs/kurulum-ve
 - Bağımlılık denetimi (`npm audit`) Next.js, Prisma CLI ve Zod'un eski ana sürümlerinde uyarı veriyor; düzeltmeler ana sürüm yükseltmesi gerektirdiği için ertelendi. Etkilenen kod yolları bu projede kullanılmıyor (değerlendirme: docs/test-raporu.md).
 - Hesap silme ve saklama işi verilmiş belgelerdeki adı silmez (belge doğrulamanın bütünlüğü için); bu, aydınlatma metninde belirtilir.
 - Boş veritabanına gerçek geri yükleme yalnızca yerel ikinci bir veritabanında denendi. Canlıda yedek alındı ve geçici şemaya geri yükleme provası yapıldı; canlı verinin üzerine geri yükleme denenmedi.
-- Canlı ortamda SMTP tanımlı değil: doğrulama, şifre sıfırlama ve bildirim e-postaları gönderilmiyor (kuyrukta bekliyor). Canlı adres ücretsiz bir `sslip.io` alt alanıdır.
+- Canlı ortamda e-postalar kişisel bir Gmail hesabının SMTP sunucusundan gönderilir: günlük gönderim sınırı vardır ve projeye ait bir alan adı (SPF/DKIM) yoktur. Canlı adres ücretsiz bir `sslip.io` alt alanıdır.
 - CSP, Next.js satır içi betikleri için `'unsafe-inline'` içeriyor (nonce tabanlı CSP'ye geçilebilir).
 - Dosyalar sunucu diskinde (`storage/` altında `private`, `media`, `games`; canlıda kalıcı Docker birimi) tutuluyor; birden çok sunucuya ölçeklemek için nesne depolamaya taşınmalı.
